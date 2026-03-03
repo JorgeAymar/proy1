@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Proy1 - Hello World Next.js Application
 
-## Getting Started
+A modern, premium "Hello World" boilerplate application built with Next.js (App Router), styled with custom CSS variables and glassmorphism, and integrated with Prisma ORM for PostgreSQL.
 
-First, run the development server:
+## Features
+- **Next.js 15+** (App Router)
+- **Prisma ORM** configured for PostgreSQL
+- **Premium UI**: Glassmorphism, CSS 3D parallax effects, Dark Mode.
+- **End-to-End QA**: Fully covered by Playwright test suites.
+- **Dockerized Ready**: Included `Dockerfile` and `docker-compose.yml` for rapid VPS deployment.
 
+---
+
+## 🚀 Deployment to VPS using Docker
+
+This application is ready to be deployed to any Virtual Private Server (VPS) via Docker and Docker Compose. This stack will automatically provision your Next.js application alongside an integrated PostgreSQL database.
+
+### Prerequisites
+
+You need the following installed on your VPS:
+- [Docker](https://docs.docker.com/get-docker/)
+- [Docker Compose](https://docs.docker.com/compose/install/)
+- Git
+
+### Deployment Steps
+
+1. **Clone the repository on your VPS:**
+   ```bash
+   git clone https://github.com/JorgeAymar/proy1.git
+   cd proy1
+   ```
+
+2. **Configure Environment Variables:**
+   Copy the `.env` template or create a new `.env` file in the root directory:
+   ```bash
+   touch .env
+   ```
+   *Edit `.env` inside your VPS to configure your database credentials:*
+   ```ini
+   POSTGRES_USER=your_db_username
+   POSTGRES_PASSWORD=your_secure_password
+   POSTGRES_DB=proy1_db
+   
+   # Let the docker-compose reference the service name "db" automatically
+   DATABASE_URL=postgresql://your_db_username:your_secure_password@db:5432/proy1_db?schema=public
+   ```
+
+3. **Enable Next.js Standalone Build (Required)**
+   Ensure your `next.config.ts` has the standalone output enabled. The file should look like this:
+   ```typescript
+   import type { NextConfig } from "next";
+
+   const nextConfig: NextConfig = {
+     output: 'standalone', // ← Required for Docker builds!
+   };
+
+   export default nextConfig;
+   ```
+
+4. **Build and Run the Containers:**
+   Launch the stack in detached mode using docker-compose:
+   ```bash
+   docker-compose up -d --build
+   ```
+   > **Note:** The `web` container will wait for the `db` container to be marked as healthy before starting.
+
+5. **Perform Database Migrations (Optional but Recommended):**
+   If you have created models in your `prisma/schema.prisma` file, you need to push them to your newly created PostgreSQL container:
+   ```bash
+   docker-compose exec web npx prisma db push
+   ```
+
+6. **Verify the Deployment:**
+   The application should now be accessible publicly using your VPS IP address or mapped domain over port 3000.
+   ```
+   http://YOUR_VPS_IP:3000
+   ```
+
+### Managing the Application
+
+- **View Logs:** `docker-compose logs -f`
+- **Stop Application:** `docker-compose down`
+- **Restart Application:** `docker-compose restart`
+
+---
+
+## 💻 Local Development
+
+1. Clone the repository locally.
+2. Install dependencies: `npm install`
+3. Configure your local `.env` with your `DATABASE_URL`.
+4. Run locally: `npm run dev`
+5. Visit `http://localhost:3000`
+
+## 🧪 Running QA Tests
+Playwright tests are configured to validate page rendering and state changes. Ensure your app is running locally, then:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run test:e2e
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
